@@ -406,6 +406,14 @@ Interleaf::Error Interleaf::Read(FileBase *f, int flags)
 {
   Clear();
   m_readFlags = flags;
+
+  FileBase::pos_t start = f->pos();
+  uint32_t id;
+  if (f->ReadData(&id, sizeof(id)) != sizeof(id) || id != RIFF::RIFF_) {
+    return ERROR_INVALID_INPUT;
+  }
+  f->seek(start, FileBase::SeekStart);
+
   return ReadChunk(this, f, m_readFlags & IncludeInfo ?  &m_Info : NULL);
 }
 
